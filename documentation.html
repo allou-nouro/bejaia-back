@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Room API Documentation</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #f6f3ea;
+        --paper: #fffdf8;
+        --ink: #1d2a33;
+        --muted: #5c6b73;
+        --line: #d9d0bf;
+        --accent: #1f6f5f;
+        --accent-soft: #e7f4ef;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: "Segoe UI", Tahoma, sans-serif;
+        background: linear-gradient(180deg, #ebe5d7 0%, var(--bg) 100%);
+        color: var(--ink);
+        line-height: 1.6;
+      }
+
+      .page {
+        max-width: 920px;
+        margin: 32px auto;
+        padding: 40px 48px;
+        background: var(--paper);
+        border: 1px solid var(--line);
+      }
+
+      h1,
+      h2,
+      h3 {
+        margin-top: 0;
+        color: #12343b;
+      }
+
+      h1 {
+        font-size: 34px;
+        margin-bottom: 8px;
+      }
+
+      h2 {
+        font-size: 22px;
+        margin-top: 28px;
+        padding-bottom: 8px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      p,
+      li {
+        font-size: 15px;
+      }
+
+      .lead {
+        color: var(--muted);
+        margin-bottom: 24px;
+      }
+
+      .card {
+        background: var(--accent-soft);
+        border-left: 4px solid var(--accent);
+        padding: 14px 16px;
+        margin: 16px 0;
+      }
+
+      code,
+      pre {
+        font-family: Consolas, "Courier New", monospace;
+      }
+
+      pre {
+        white-space: pre-wrap;
+        word-break: break-word;
+        background: #18242b;
+        color: #f4f7f8;
+        padding: 16px;
+        border-radius: 6px;
+        overflow: hidden;
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 18px;
+      }
+
+      .box {
+        border: 1px solid var(--line);
+        padding: 14px;
+        background: #fff;
+      }
+
+      ul {
+        padding-left: 20px;
+      }
+
+      @media print {
+        body {
+          background: #fff;
+        }
+
+        .page {
+          margin: 0;
+          border: 0;
+          max-width: none;
+          padding: 0;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="page">
+      <h1>Room API Documentation</h1>
+      <p class="lead">
+        REST API built with Express and MongoDB using Mongoose to manage rooms
+        with current and target climate values.
+      </p>
+
+      <div class="card">
+        <strong>Base URL:</strong> <code>http://localhost:3000</code><br />
+        <strong>Database:</strong> MongoDB Atlas<br />
+        <strong>Port:</strong> <code>3000</code>
+      </div>
+
+      <h2>Overview</h2>
+      <p>
+        Each room stores basic device information plus two climate objects:
+        <code>current</code> for the current values and <code>target</code> for
+        the required values entered by the user.
+      </p>
+
+      <h2>Technologies</h2>
+      <ul>
+        <li>Node.js</li>
+        <li>Express</li>
+        <li>MongoDB Atlas</li>
+        <li>Mongoose</li>
+        <li>dotenv</li>
+      </ul>
+
+      <h2>Environment Variables</h2>
+      <pre>MONGO=your_mongodb_connection_string
+PORT=3000</pre>
+
+      <h2>Run The Project</h2>
+      <pre>npm install
+npm start</pre>
+
+      <h2>Room Model</h2>
+      <pre>{
+  "device_id": "ST-001",
+  "location": "Farm-01",
+  "type": "Poultry",
+  "target": {
+    "temperature": 38,
+    "humidity": 60,
+    "status": "active"
+  }
+}</pre>
+
+      <h2>Allowed Status Values</h2>
+      <ul>
+        <li><code>active</code></li>
+        <li><code>inactive</code></li>
+        <li><code>maintenance</code></li>
+      </ul>
+
+      <h2>Endpoints</h2>
+
+      <div class="box">
+        <h3>GET /</h3>
+        <p>Health check endpoint.</p>
+        <pre>{
+  "message": "Room API is running"
+}</pre>
+      </div>
+
+      <div class="box">
+        <h3>POST /api/rooms/add</h3>
+        <p>Create a new room. The user fills only the target values.</p>
+        <pre>{
+  "device_id": "ST-001",
+  "location": "Farm-01",
+  "type": "Poultry",
+  "target": {
+    "temperature": 38,
+    "humidity": 60,
+    "status": "active"
+  }
+}</pre>
+      </div>
+
+      <div class="box">
+        <h3>GET /api/rooms</h3>
+        <p>Return all rooms sorted by latest created first.</p>
+        <pre>{
+  "count": 1,
+  "rooms": [
+    {
+      "_id": "ROOM_ID",
+      "device_id": "ST-001",
+      "location": "Farm-01",
+      "type": "Poultry"
+    }
+  ]
+}</pre>
+      </div>
+
+      <div class="box">
+        <h3>PATCH /api/rooms/:id/target</h3>
+        <p>Update only the <code>target</code> values with a separate prompt.</p>
+        <pre>{
+  "target": {
+    "temperature": 39,
+    "humidity": 62,
+    "status": "active"
+  }
+}</pre>
+        <p>Alternative target prompt:</p>
+        <pre>{
+  "targetTemperature": 39,
+  "targetHumidity": 62,
+  "targetStatus": "active"
+}</pre>
+      </div>
+
+      <div class="box">
+        <h3>PATCH /api/rooms/:id/current</h3>
+        <p>Update only the <code>current</code> values with a separate prompt.</p>
+        <pre>{
+  "current": {
+    "temperature": 34,
+    "humidity": 58,
+    "status": "active"
+  }
+}</pre>
+        <p>Alternative current prompt:</p>
+        <pre>{
+  "currentTemperature": 34,
+  "currentHumidity": 58,
+  "currentStatus": "active"
+}</pre>
+      </div>
+
+      <h2>Alternative Add Format</h2>
+      <p>
+        The API also accepts a simplified body using
+        <code>targetTemperature</code>, <code>targetHumidity</code>, and
+        <code>targetStatus</code>. The <code>current</code> object is generated
+        automatically with default values.
+      </p>
+
+      <h2>Validation Notes</h2>
+      <ul>
+        <li><code>device_id</code> is required and unique</li>
+        <li><code>location</code> is required</li>
+        <li><code>type</code> is required</li>
+        <li><code>target</code> is required</li>
+        <li><code>current</code> starts as <code>{ temperature: 0, humidity: 0, status: "inactive" }</code></li>
+      </ul>
+
+      <h2>cURL Example</h2>
+      <pre>curl -X POST http://localhost:3000/api/rooms/add ^
+  -H "Content-Type: application/json" ^
+  -d "{\"device_id\":\"ST-001\",\"location\":\"Farm-01\",\"type\":\"Poultry\",\"target\":{\"temperature\":38,\"humidity\":60,\"status\":\"active\"}}"</pre>
+    </main>
+  </body>
+</html>
